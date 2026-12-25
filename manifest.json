@@ -1,6 +1,6 @@
 {
-  "name": "ESP8266 IoT virtual lab",
-  "short_name": "IoT Lab",
+  "name": "Virtual Lab",
+  "short_name": "Virtual Lab",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
