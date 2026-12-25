@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual Lab</title>
+<link rel="manifest" href="manifest.json">
+<style>
+body{margin:0;min-height:100vh;box-sizing:border-box;padding:24px 18px;background:radial-gradient(circle at 50% 0,#fffdf4,#ffe9a8);color:#1d2b44;font:16px/1.4 system-ui,sans-serif;text-align:center}
+main{max-width:440px;margin:auto}
+img{width:140px;height:140px;border-radius:50%;box-shadow:0 8px 0 #d9a316,0 18px 24px #0004,inset 0 0 0 3px #fff;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+h1{margin:20px 0 0;font-size:40px;text-shadow:0 1px 0 #fff,0 3px 0 #ffc22e,0 6px 8px #0003}h2{margin:4px 0;font-size:17px;letter-spacing:3px;color:#a85a00}
+a{display:flex;align-items:center;gap:14px;margin-top:24px;padding:18px;border-radius:22px;text-align:left;text-decoration:none;color:#fff;background:linear-gradient(#34496f,#1d2b44);box-shadow:inset 0 2px 0 #ffffff55,0 9px 0 #0d1524,0 16px 18px #0004;transition:transform .1s,box-shadow .1s}
+a.y{color:#1d2b44;background:linear-gradient(#ffd45e,#ffb611);box-shadow:inset 0 2px 0 #fff9,0 9px 0 #b97d00,0 16px 18px #0004}
+a.w{color:#1d2b44;background:linear-gradient(#fff,#e9edf5);box-shadow:inset 0 2px 0 #fff,0 9px 0 #aab4c8,0 16px 18px #0004}
+a:active{transform:translateY(7px);box-shadow:0 2px 0 #0007}
+span{font-size:38px;filter:drop-shadow(0 4px 3px #0006)}b{display:block;font-size:21px}footer{margin-top:34px;font-weight:600}
+@media (prefers-reduced-motion:reduce){img{animation:none}}
+</style>
+<main>
+<img src="icon-192.png" alt="Virtual Lab logo"><h1>Virtual Lab</h1><h2>HOME MENU</h2>
+<a href="index.html"><span>📡</span><div><b>IoT Lab</b>13 experiments</div></a>
+<a class="y" href="ece.html"><span>🔬</span><div><b>ECE Labs</b>15 experiments</div></a>
+<a class="w" href="electronics.html"><span>⚡</span><div><b>Electronics Lab</b>3 experiments</div></a>
+<footer>Created by Pranav</footer>
+</main>
+</html>
