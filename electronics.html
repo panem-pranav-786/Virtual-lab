@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Electronics virtual lab</title>
+<meta name="claude:search" content="A virtual electronics lab with diode clipper, clamper and rectifier experiments. Change circuit type and values and watch diagrams and waveforms update.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* one column, bench order: circuit, controls, scope, readings, theory, quiz */
+:root{--bg:#eef2f1;--panel:#fff;--fg:#14211f;--mut:#566663;--line:#cbd6d3;--acc:#0b7a6a;--in:#8a6d00;--out:#0b63c4;--bad:#b3261e;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1716;--panel:#17211f;--fg:#e4eeeb;--mut:#9db0ac;--line:#2e3d3a;--acc:#4fd1bb;--in:#e8c14a;--out:#6fb4ff;--bad:#ff8a80;--on:#06231e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1716;--panel:#17211f;--fg:#e4eeeb;--mut:#9db0ac;--line:#2e3d3a;--acc:#4fd1bb;--in:#e8c14a;--out:#6fb4ff;--bad:#ff8a80;--on:#06231e;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px}
+main{max-width:640px;margin:auto;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:28px}h2{font-size:18px;margin-bottom:10px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:13px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;min-width:0}
+label{display:block;font-weight:600;margin-top:10px}
+label span{float:right;color:var(--acc);font-variant-numeric:tabular-nums}
+select,input[type=range]{width:100%;accent-color:var(--acc)}
+select{padding:9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg);font:inherit}
+button{font:inherit;font-weight:600;padding:10px 14px;border-radius:4px;border:1px solid var(--acc);background:var(--acc);color:var(--on);cursor:pointer}
+button.alt{background:transparent;color:var(--acc)}
+:focus-visible{outline:3px solid var(--out);outline-offset:2px}
+svg{width:100%;height:auto;display:block;color:var(--fg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+nav{display:flex;flex-wrap:wrap;gap:6px}nav a{padding:8px 12px;border:1px solid var(--acc);border-radius:4px;color:var(--acc);text-decoration:none;font-weight:600}nav a[aria-current]{background:var(--acc);color:var(--on)}
+.page{display:flex;flex-direction:column;gap:16px}a.card{display:block;color:inherit;text-decoration:none}
+fieldset{border:0;padding:0;margin:0 0 12px}fieldset label{font-weight:400;margin-top:4px}
+legend{font-weight:600}
+</style>
+<main>
+<header><h1>Electronics virtual lab</h1></header>
+<nav><a href="#home">Home</a><a href="#clipper">Clipper</a><a href="#clamper">Clamper</a><a href="#rectifier">Rectifier</a></nav>
+<div class="page" id="p-home">
+<a class="card" href="#clipper"><section><h2>1. Clipper circuits</h2>Remove part of a sine wave.</section></a>
+<a class="card" href="#clamper"><section><h2>2. Clamper circuits</h2>Shift a wave up or down.</section></a>
+<a class="card" href="#rectifier"><section><h2>3. Rectifiers</h2>Convert AC to DC.</section></a></div>
+<div class="page" id="p-clipper" hidden><p class="mut">Aim: study how diode clippers remove part of a sine wave.</p>
+
+<section><h2>Circuit</h2><div id="ckt"></div><p id="how"></p></section>
+
+<section><h2>Controls</h2>
+<label for="type">Clipper type</label>
+<select id="type">
+<option value="sp">Shunt positive clipper</option>
+<option value="sn">Shunt negative clipper</option>
+<option value="ep">Series positive clipper</option>
+<option value="en">Series negative clipper</option>
+<option value="two">Two-level (combination) clipper</option>
+</select>
+<label for="diode">Diode</label>
+<select id="diode"><option value="0.7">Silicon (0.7 V)</option><option value="0.3">Germanium (0.3 V)</option><option value="0">Ideal (0 V)</option></select>
+<label for="vm">Input peak Vm <span id="vmv"></span></label><input type="range" id="vm" min="1" max="12" step="0.5" value="8">
+<label for="f">Frequency <span id="fv"></span></label><input type="range" id="f" min="100" max="2000" step="100" value="1000">
+<div id="one"><label for="vb">Battery voltage V<sub>B</sub> <span id="vbv"></span></label><input type="range" id="vb" min="-6" max="6" step="0.5" value="2"></div>
+<div id="dual"><label for="v1">Upper battery V1 <span id="v1v"></span></label><input type="range" id="v1" min="0" max="8" step="0.5" value="3">
+<label for="v2">Lower battery V2 <span id="v2v"></span></label><input type="range" id="v2" min="0" max="8" step="0.5" value="3"></div>
+</section>
+
+<section><h2>Oscilloscope</h2><div id="scope"></div>
+<p class="mut"><b style="color:var(--in)">- - input</b> &nbsp; <b style="color:var(--out)">— output</b></p>
+<h2 style="margin-top:14px">Transfer characteristic</h2><div id="xfer"></div></section>
+
+<section><h2>Observation table</h2>
+<p>Output now: maximum <b id="mx"></b>, minimum <b id="mn"></b></p>
+<div class="row"><button id="rec">Record reading</button><button id="copy" class="alt">Copy table</button><button id="clr" class="alt">Clear</button></div>
+<p class="mut" id="msg" role="status"></p>
+<div class="scroll"><table><thead><tr><th>Type</th><th>Diode</th><th>Vm</th><th>Bias</th><th>Vo max</th><th>Vo min</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+
+<section><h2>Theory and procedure</h2>
+<p>A clipper removes the part of a signal above or below a set level. A diode conducts only when forward voltage exceeds its drop V<sub>D</sub>.</p>
+<p>In a <b>shunt</b> clipper the diode is parallel to the output, so the signal is clipped while the diode conducts. In a <b>series</b> clipper the diode is in the signal path, so the signal is clipped while the diode is off.</p>
+<ol><li>Choose a clipper type and diode.</li><li>Set Vm and the battery voltage.</li><li>Note where the output flattens and record the reading.</li><li>Change one value and repeat.</li></ol>
+<p class="mut">Model used: constant diode drop, no leakage, and a load that does not pull down the output. A real bench circuit will differ slightly.</p></section>
+
+<section><h2>Quick quiz</h2><div id="quiz"></div><button id="chk">Check answers</button><p id="score" role="status"></p></section>
+</div>
+<div class="page" id="p-clamper" hidden><p class="mut">Aim: study how a clamper shifts the DC level of a signal.</p>
+<section><h2>Circuit</h2><div id="cc"></div><p id="ch"></p></section>
+<section><h2>Controls</h2>
+<label for="ct">Clamper type</label><select id="ct"><option value="p">Positive clamper</option><option value="n">Negative clamper</option></select>
+<label for="cd">Diode</label><select id="cd"><option value="0.7">Silicon (0.7 V)</option><option value="0.3">Germanium (0.3 V)</option><option value="0">Ideal (0 V)</option></select>
+<label for="cm">Input peak Vm <span id="cmv"></span></label><input type="range" id="cm" min="1" max="12" step="0.5" value="5">
+<label for="cb">Battery voltage V<sub>B</sub> <span id="cbv"></span></label><input type="range" id="cb" min="-6" max="6" step="0.5" value="0"></section>
+<section><h2>Oscilloscope</h2><div id="cs"></div><p id="cr"></p><p class="mut">Dashed: input. Solid: output. Assumes a large capacitor and RC much longer than the period.</p></section></div>
+<div class="page" id="p-rectifier" hidden><p class="mut">Aim: compare rectifiers and see the effect of a filter capacitor.</p>
+<section><h2>Circuit</h2><div id="rc"></div><p id="rh" class="mut"></p></section>
+<section><h2>Controls</h2>
+<label for="rt">Rectifier type</label><select id="rt"><option value="h">Half-wave</option><option value="c">Full-wave centre-tap</option><option value="b">Full-wave bridge</option></select>
+<label for="rd">Diode</label><select id="rd"><option value="0.7">Silicon (0.7 V)</option><option value="0.3">Germanium (0.3 V)</option><option value="0">Ideal (0 V)</option></select>
+<label for="rm">Input peak Vm <span id="rmv"></span></label><input type="range" id="rm" min="2" max="20" step="1" value="10">
+<label for="cap">Filter capacitor <span id="capv"></span></label><input type="range" id="cap" min="0" max="1000" step="50" value="0">
+<label for="rl">Load R<sub>L</sub> <span id="rlv"></span></label><input type="range" id="rl" min="0.1" max="5" step="0.1" value="1"></section>
+<section><h2>Oscilloscope</h2><div id="rs"></div><p id="rr"></p><p class="mut">Dashed: input (50 Hz). Solid: output. For centre-tap, Vm is the peak of each half winding.</p></section></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const n=v=>(Math.round(v*100)/100)+" V";
+function out(v,s){const d=s.vd;switch(s.type){
+case"sp":return Math.min(v,s.vb+d);
+case"sn":return Math.max(v,s.vb-d);
+case"ep":return Math.min(v+d,s.vb);
+case"en":return Math.max(v-d,s.vb);
+default:return Math.min(Math.max(v,-(s.v2+d)),s.v1+d)}}
+const state=()=>({type:$("type").value,vd:+$("diode").value,vm:+$("vm").value,f:+$("f").value,vb:+$("vb").value,v1:+$("v1").value,v2:+$("v2").value});
+
+const L=d=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="2"/>`;
+const T=(x,y,t,a="middle")=>`<text x="${x}" y="${y}" fill="currentColor" font-size="13" text-anchor="${a}">${t}</text>`;
+const res=(x,y,v)=>v?L(`M${x} ${y}v8l8 4l-16 8l16 8l-16 8l16 8l-8 4v8`):L(`M${x} ${y}h8l4-8l8 16l8-16l8 16l8-16l4 8h8`);
+const dio=(x,y,dir)=>`<g transform="translate(${x} ${y}) rotate(${dir})">`+L("M-25 0H-8M8 0H25M8 -10V10")+`<path d="M-8 -10L8 0L-8 10Z" fill="currentColor"/></g>`;
+function batt(x,y,v,label){ // from y to y+50
+ if(!v)return L(`M${x} ${y}v50`);
+ const top=v>0?15:9,bot=v>0?9:15;
+ return L(`M${x} ${y}v20M${x-top} ${y+20}h${2*top}M${x-bot} ${y+30}h${2*bot}M${x} ${y+30}v20`)+T(x+20,y+18,v>0?"+":"−")+T(x+20,y+44,label,"start")}
+function circuit(s){
+ let h=L("M30 180H310")+T(30,30,"Vin")+T(310,30,"Vout")+`<circle cx="30" cy="45" r="4" fill="currentColor"/><circle cx="310" cy="45" r="4" fill="currentColor"/><circle cx="30" cy="180" r="4" fill="currentColor"/><circle cx="310" cy="180" r="4" fill="currentColor"/>`;
+ const series=s.type[0]==="e";
+ if(series){h+=L("M30 45H70M120 45H310")+dio(95,45,s.type==="en"?0:180)+T(95,25,"D")+res(190,45,true)+L("M190 101v24")+batt(190,125,s.vb,n(Math.abs(s.vb)))+L("M190 175v5")+T(214,80,"R","start")}
+ else{h+=L("M30 45H60")+res(60,45,false)+L("M116 45H310")+T(88,25,"R");
+  const br=(x,dir,v,lab,name)=>L(`M${x} 45v15M${x} 110v15M${x} 175v5`)+dio(x,85,dir)+T(x-20,90,name)+batt(x,125,v,lab);
+  if(s.type==="two")h+=br(155,90,s.v1,n(s.v1),"D1")+br(245,-90,-s.v2,n(s.v2),"D2");
+  else h+=br(190,s.type==="sp"?90:-90,s.vb,n(Math.abs(s.vb)),"D")}
+ return `<svg viewBox="0 0 340 196" role="img" aria-label="Clipper circuit diagram">${h}</svg>`}
+
+function plot(s,xfer){
+ const W=340,H=220,x0=38,x1=332,y0=10,y1=200;
+ const pts=Array.from({length:401},(_,i)=>{const v=xfer?-s.vm+2*s.vm*i/400:s.vm*Math.sin(4*Math.PI*i/400);return[i/400,v,out(v,s)]});
+ const top=Math.ceil(Math.max(s.vm,...pts.map(p=>Math.abs(p[2])))/2)*2;
+ const Y=v=>(y0+y1)/2-v/top*(y1-y0)/2;
+ let g="";
+ for(let k=-2;k<=2;k++){const v=top*k/2;g+=`<path d="M${x0} ${Y(v)}H${x1}" stroke="var(--line)"/>`+T(x0-5,Y(v)+4,v,"end")}
+ for(let k=0;k<=4;k++){const x=x0+(x1-x0)*k/4;g+=`<path d="M${x} ${y0}V${y1}" stroke="var(--line)"/>`;
+  const lab=xfer?Math.round((-s.vm+s.vm*k/2)*100)/100:Math.round(2000/s.f*k/4*100)/100;
+  g+=T(k===4?x1:x,214,lab,k===4?"end":"middle")}
+ const line=(fx,fy,c,dash)=>`<path d="${pts.map((p,i)=>(i?"L":"M")+fx(p).toFixed(1)+" "+Y(fy(p)).toFixed(1)).join("")}" fill="none" stroke="var(${c})" stroke-width="2.5" ${dash?'stroke-dasharray="6 4"':""}/>`;
+ if(xfer)g+=line(p=>x0+(x1-x0)*p[0],p=>p[2],"--out");
+ else g+=line(p=>x0+(x1-x0)*p[0],p=>p[1],"--in",true)+line(p=>x0+(x1-x0)*p[0],p=>p[2],"--out");
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${xfer?"Output against input":"Input and output waveforms"}">${g}</svg><p class="mut">${xfer?"Vertical: Vo (V). Horizontal: Vin (V).":"Vertical: volts. Horizontal: time (ms)."}</p>`}
+
+let cur;
+function draw(){
+ const s=state(),two=s.type==="two";
+ $("one").hidden=two;$("dual").hidden=!two;
+ $("vmv").textContent=n(s.vm);$("fv").textContent=s.f+" Hz";$("vbv").textContent=n(s.vb);$("v1v").textContent=n(s.v1);$("v2v").textContent=n(s.v2);
+ const vals=Array.from({length:721},(_,i)=>out(s.vm*Math.sin(i*Math.PI/360),s));
+ cur={s,max:Math.max(...vals),min:Math.min(...vals)};
+ $("mx").textContent=n(cur.max);$("mn").textContent=n(cur.min);
+ $("how").textContent={sp:`Output cannot rise above VB + VD = ${n(s.vb+s.vd)}.`,sn:`Output cannot fall below VB − VD = ${n(s.vb-s.vd)}.`,ep:`Diode conducts when Vin + VD is below VB. Otherwise output stays at ${n(s.vb)}.`,en:`Diode conducts when Vin − VD is above VB. Otherwise output stays at ${n(s.vb)}.`,two:`Output is held between ${n(-(s.v2+s.vd))} and ${n(s.v1+s.vd)}.`}[s.type];
+ $("ckt").innerHTML=circuit(s);$("scope").innerHTML=plot(s,false);$("xfer").innerHTML=plot(s,true)}
+document.querySelectorAll("select,input[type=range]").forEach(e=>e.addEventListener("input",draw));
+
+let rows=[];try{const r=JSON.parse(localStorage.getItem("rows"));if(Array.isArray(r))rows=r}catch(e){}
+function table(){
+ $("rows").innerHTML="";
+ if(!rows.length)$("rows").innerHTML='<tr><td colspan="6" class="mut">No readings yet. Tap Record reading.</td></tr>';
+ rows.forEach(r=>{const tr=$("rows").insertRow();r.forEach(c=>tr.insertCell().textContent=c)});
+ try{localStorage.setItem("rows",JSON.stringify(rows))}catch(e){}}
+$("rec").onclick=()=>{const s=cur.s,names={sp:"Shunt +",sn:"Shunt −",ep:"Series +",en:"Series −",two:"Two-level"};
+ rows.push([names[s.type],n(s.vd),n(s.vm),s.type==="two"?`${s.v1} / ${s.v2} V`:n(s.vb),n(cur.max),n(cur.min)]);table();$("msg").textContent="Reading "+rows.length+" recorded."};
+$("clr").onclick=()=>{rows=[];table();$("msg").textContent="Table cleared."};
+$("copy").onclick=()=>{const t=[["Type","Diode","Vm","Bias","Vo max","Vo min"],...rows].map(r=>r.join("\t")).join("\n");
+ const fail=()=>$("msg").textContent="Copying is blocked here. Select the table and copy it.";
+ navigator.clipboard?navigator.clipboard.writeText(t).then(()=>$("msg").textContent="Table copied.",fail):fail()};
+
+const Q=[["A silicon shunt positive clipper has VB = 2 V. At what level does it clip?",["2.0 V","2.7 V","1.3 V"],1],
+["In a series clipper, the output follows the input when the diode is",["conducting","off","removed"],0],
+["Which circuit limits both halves of the wave?",["Shunt positive","Series negative","Two-level"],2]];
+$("quiz").innerHTML=Q.map((q,i)=>`<fieldset><legend>${i+1}. ${q[0]}</legend>${q[1].map((o,j)=>`<label><input type="radio" name="q${i}" id="q${i}_${j}" value="${j}"> ${o}</label>`).join("")}</fieldset>`).join("");
+$("chk").onclick=()=>{let c=0;const wrong=[];Q.forEach((q,i)=>{const a=document.querySelector(`input[name=q${i}]:checked`);if(a&&+a.value===q[2])c++;else wrong.push(i+1)});
+ $("score").textContent=`Score: ${c}/${Q.length}.`+(wrong.length?" Try again: question "+wrong.join(", ")+".":" All correct.")};
+draw();table();
+
+function waves(vin,vo){const N=vin.length-1,top=Math.ceil(Math.max(...vin.map(Math.abs),...vo.map(Math.abs))/2)*2||2,Y=v=>105-v/top*95;
+ let g="";for(let k=-2;k<=2;k++){const v=top*k/2;g+=`<path d="M38 ${Y(v)}H332" stroke="var(--line)"/>`+T(33,Y(v)+4,v,"end")}
+ const line=(a,c,d)=>`<path d="${a.map((v,i)=>(i?"L":"M")+(38+294*i/N).toFixed(1)+" "+Y(v).toFixed(1)).join("")}" fill="none" stroke="var(${c})" stroke-width="2.5" ${d}/>`;
+ return `<svg viewBox="0 0 340 214" role="img" aria-label="Input and output waveforms">${g}${line(vin,"--in",'stroke-dasharray="6 4"')}${line(vo,"--out","")}</svg>`}
+const svg=h=>`<svg viewBox="0 0 340 215" role="img" aria-label="Circuit diagram">${h}</svg>`;
+const sine=vm=>Array.from({length:801},(_,i)=>vm*Math.sin(4*Math.PI*i/800));
+const src=(x,y)=>`<circle cx="${x}" cy="${y}" r="14" fill="none" stroke="currentColor" stroke-width="2"/>`+T(x,y+5,"~");
+
+function clamper(){
+ const p=$("ct").value==="p",d=+$("cd").value,vm=+$("cm").value,vb=+$("cb").value;
+ const shift=p?Math.max(0,vm+vb-d):-Math.max(0,vm-vb-d),vin=sine(vm);
+ $("cmv").textContent=n(vm);$("cbv").textContent=n(vb);
+ let h=L("M30 45H80M80 25v40M92 25v40M92 45H310M30 180H310M190 45v15M190 110v15M190 175v5M270 45v40M270 141v39")+T(86,18,"C")+T(30,30,"Vin")+T(310,30,"Vout")+dio(190,85,p?-90:90)+T(170,90,"D")+batt(190,125,vb,n(Math.abs(vb)))+res(270,85,true)+T(292,118,"R","start");
+ $("cc").innerHTML=svg(h);
+ $("ch").textContent=`The capacitor adds a DC shift of ${n(shift)}.`;
+ $("cs").innerHTML=waves(vin,vin.map(v=>v+shift));
+ $("cr").textContent=`Output maximum ${n(vm+shift)}, minimum ${n(-vm+shift)}.`}
+
+function rectifier(){
+ const t=$("rt").value,d=+$("rd").value,vm=+$("rm").value,C=+$("cap").value*1e-6,R=+$("rl").value*1000;
+ $("rmv").textContent=n(vm);$("capv").textContent=C?$("cap").value+" µF":"none";$("rlv").textContent=$("rl").value+" kΩ";
+ const f=v=>Math.max(t==="h"?v-d:Math.abs(v)-(t==="b"?2*d:d),0);
+ const dt=0.04/800,k=C?Math.exp(-dt/(R*C)):0,all=[];let v=0;
+ for(let i=0;i<=800*12;i++){v=Math.max(f(vm*Math.sin(2*Math.PI*50*i*dt)),v*k);all.push(v)}
+ const vo=all.slice(-801),one=vo.slice(1),dc=one.reduce((a,b)=>a+b,0)/one.length;
+ let h;
+ if(t==="h")h=L("M30 45H95M145 45H260v35M260 136v44H30v-54M30 98V45")+src(30,112)+dio(120,45,0)+T(120,25,"D")+res(260,80,true)+T(283,113,"RL","start");
+ else if(t==="c")h=L("M30 30H200V170H30M30 30v21M30 79v42M30 149v21M30 100H100M156 100H200")+src(30,65)+src(30,135)+dio(115,30,0)+dio(115,170,0)+T(115,15,"D1")+T(115,200,"D2")+res(100,100,false)+T(128,75,"RL");
+ else h=L("M190 30L260 100L190 170L120 100Z M190 30H30V86M30 114V170H190 M260 100H300V195H221M165 195H80V100H120")+src(30,100)+dio(225,65,45)+dio(225,135,-45)+dio(155,65,-45)+dio(155,135,45)+res(165,195,false)+T(193,177,"RL")+T(312,95,"+")+T(68,95,"−");
+ $("rc").innerHTML=svg(h);
+ $("rh").textContent=C?"The filter capacitor is connected across RL (not drawn).":"No filter capacitor.";
+ $("rs").innerHTML=waves(sine(vm),vo);
+ $("rr").textContent=`Peak ${n(Math.max(...vo))}. DC (average) ${n(dc)}. Ripple peak-to-peak ${n(Math.max(...vo)-Math.min(...vo))}.`}
+
+["ct","cd","cm","cb"].forEach(i=>$(i).addEventListener("input",clamper));
+["rt","rd","rm","cap","rl"].forEach(i=>$(i).addEventListener("input",rectifier));
+function route(){const h=["clipper","clamper","rectifier"].includes(location.hash.slice(1))?location.hash.slice(1):"home";
+ document.querySelectorAll(".page").forEach(e=>e.hidden=e.id!=="p-"+h);
+ document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+h?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"))}
+addEventListener("hashchange",route);clamper();rectifier();route();
+</script>
+</html>
